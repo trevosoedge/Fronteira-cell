@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181815">
+  <title>Fronteira Cell | Painel da assistência</title>
+  <meta name="description" content="Painel da Fronteira Cell para acompanhar reparos e compras de telas.">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#pendentes" class="brand" aria-label="Fronteira Cell — Pendentes"><img src="/logo.webp" width="187" height="63" alt="Fronteira Cell Assistência Técnica"></a>
+      <div id="connection" class="connection" data-state="connecting" role="status" hidden><i></i><span>Conectando</span></div>
+    </div>
+  </header>
+
+  <div class="shell" id="access-gate">
+    <section class="hero"><div class="hero-copy"><h1>Fronteira Cell<span>.</span></h1><p id="access-message" role="status">Abrindo o painel…</p></div></section>
+  </div>
+
+  <main class="shell" id="panel" hidden>
+    <section class="hero" aria-labelledby="headline">
+      <div class="hero-copy">
+        <h1 id="headline">Painel da assistência<span>.</span></h1>
+        <p>Acompanhe os reparos e as compras de telas.</p>
+        <div class="hero-actions">
+          <button type="button" class="button primary" id="new-repair"><span data-icon="plus"></span> Nova ordem</button>
+          <button type="button" class="button dark" id="new-screen"><span data-icon="screen"></span> Registrar tela</button>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-grid"></div><div class="art-ring"></div><div class="phone-drawing"><div class="phone-edge"></div><i></i></div>
+        <span class="art-mark mark-one">+</span><span class="art-mark mark-two">+</span><span class="art-mark mark-three">+</span>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Resumo">
+      <button type="button" class="stat" data-view="pendentes">
+        <span class="stat-icon amber" data-icon="clock"></span><span class="stat-content"><span class="stat-caption">Reparos pendentes</span><strong id="pending-count">—</strong></span><span class="stat-arrow" data-icon="arrow"></span>
+      </button>
+      <button type="button" class="stat" data-view="prontos">
+        <span class="stat-icon green" data-icon="check-circle"></span><span class="stat-content"><span class="stat-caption">Aparelhos prontos</span><strong id="ready-count">—</strong></span><span class="stat-arrow" data-icon="arrow"></span>
+      </button>
+      <button type="button" class="stat" data-view="telas">
+        <span class="stat-icon neutral" data-icon="layers"></span><span class="stat-content"><span class="stat-caption">Compras de telas hoje</span><strong id="today-total">—</strong></span><span class="stat-arrow" data-icon="arrow"></span>
+      </button>
+    </section>
+
+    <section class="workspace" aria-labelledby="list-title">
+      <nav class="tabs" aria-label="Registros da assistência">
+        <a href="#pendentes" data-tab="pendentes"><span data-icon="clock"></span>Pendentes</a>
+        <a href="#prontos" data-tab="prontos"><span data-icon="check-circle"></span>Prontos</a>
+        <a href="#telas" data-tab="telas"><span data-icon="layers"></span>Telas</a>
+      </nav>
+      <div class="panel-header">
+        <div>
+          <h2 id="list-title">Reparos pendentes</h2>
+          <p id="list-description">Ordens em andamento na assistência.</p>
+        </div>
+        <div class="filters">
+          <label class="search"><span data-icon="search"></span><span class="sr-only">Buscar registros</span><input type="search" id="search" placeholder="Buscar aparelho ou cliente…" autocomplete="off"></label>
+          <div class="date-filter" id="date-filter" hidden><input type="date" id="filter-date" aria-label="Filtrar pela data da compra"><button type="button" id="reset-date" class="icon-button" aria-label="Limpar filtro de data" title="Limpar filtro de data"><span data-icon="close"></span></button></div>
+        </div>
+      </div>
+      <div id="notice" class="notice" hidden>
+        <span data-icon="info"></span><p></p><button type="button" id="retry" class="button subtle">Tentar de novo</button>
+      </div>
+      <div id="records" aria-busy="true">
+        <div class="empty"><span class="empty-icon" data-icon="refresh"></span><h3>Carregando registros</h3></div>
+      </div>
+    </section>
+    <footer class="footer"><span>Fronteira Cell</span><span>Horário de Brasília</span></footer>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form" class="dialog-form">
+      <div class="dialog-head">
+        <div><h2 id="editor-title"></h2><p id="editor-description"></p></div>
+        <button type="button" class="icon-button" data-close aria-label="Fechar"><span data-icon="close"></span></button>
+      </div>
+
+      <div class="dialog-body">
+        <div class="field-grid" id="repair-fields">
+          <label>Nome do cliente<input name="customer" required maxlength="100" placeholder="Nome completo" autocomplete="off"></label>
+          <label>Telefone <small>opcional</small><input type="tel" name="phone" maxlength="40" placeholder="(53) 99999-9999" autocomplete="off"></label>
+          <label class="wide">Aparelho<input name="repairModel" required maxlength="100" placeholder="Ex. Samsung Galaxy A54"></label>
+          <label class="wide">Defeito ou serviço<input name="service" required maxlength="220" placeholder="Ex. Troca de tela"></label>
+          <label>Data de entrada<input name="repairDate" type="date" required min="2000-01-01" max="2099-12-31"></label>
+          <label>Horário<input name="repairTime" type="time" required></label>
+          <label>Valor do reparo <small>opcional</small><input name="price" inputmode="decimal" maxlength="14" placeholder="R$ 0,00"></label>
+          <label class="wide">Estado do aparelho e observações<textarea name="repairNotes" rows="3" maxlength="1200" placeholder="Ex. Trincas, riscos ou botões com problema"></textarea></label>
+          <fieldset class="attachments wide">
+            <legend>Fotos do aparelho <small>opcional</small></legend>
+            <div id="photo-list" class="photo-list"></div>
+            <label id="photo-picker" class="photo-picker"><span data-icon="camera"></span><span>Adicionar fotos</span><input type="file" id="photos" accept="image/*" multiple></label>
+            <p class="field-hint">Até 4 fotos por ordem.</p>
+          </fieldset>
+        </div>
+
+        <div class="field-grid" id="screen-fields" hidden>
+          <label class="wide">Modelo da tela<input name="screenModel" required maxlength="100" placeholder="Ex. Tela iPhone 11 Incell"></label>
+          <label>Data da compra<input name="screenDate" type="date" required min="2000-01-01" max="2099-12-31"></label>
+          <label>Fornecedor <small>opcional</small><input name="supplier" maxlength="100" placeholder="Nome do fornecedor"></label>
+          <label>Quantidade<input name="quantity" type="number" min="1" max="9999" required value="1"></label>
+          <label>Valor unitário<input name="unitPrice" required inputmode="decimal" maxlength="14" placeholder="R$ 0,00"></label>
+          <div class="line-total wide"><span>Total da compra</span><strong id="line-total">R$ 0,00</strong></div>
+          <label class="wide">Observações<textarea name="screenNotes" rows="3" maxlength="1200" placeholder="Ex. Tipo de peça ou condição de pagamento"></textarea></label>
+        </div>
+        <p id="editor-error" class="form-error" role="alert" hidden></p>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" id="delete-record" class="button danger" hidden>Excluir</button>
+        <div class="dialog-actions"><button type="button" class="button subtle" data-close>Cancelar</button><button type="submit" id="save-record" class="button primary">Salvar</button></div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmation" class="confirmation" aria-labelledby="confirm-title">
+    <div class="dialog-head"><div><h2 id="confirm-title">Excluir registro?</h2><p id="confirm-message">A exclusão é definitiva.</p></div><button type="button" id="cancel-confirm-top" class="icon-button" aria-label="Fechar"><span data-icon="close"></span></button></div>
+    <div class="dialog-footer"><div class="dialog-actions"><button type="button" id="cancel-confirm" class="button subtle">Cancelar</button><button type="button" id="confirm-delete" class="button danger-solid">Excluir registro</button></div></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden><span data-icon="check-circle"></span><span></span></div>
+</body>
+</html>
